@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Órdenes - Taller de Celulares</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Página de Login -->
+    <div id="loginPage" class="page-container">
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-logo">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h1>Xtremetech</h1>
+                    <p>Sistema de Gestión de Órdenes de Reparación</p>
+                </div>
+
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="username">Usuario</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="usuario" 
+                            placeholder="Ingrese su usuario"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="contraseña" 
+                            placeholder="Ingrese su contraseña"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+                </form>
+
+                <div class="login-info">
+                    <h4>Usuarios de Prueba:</h4>
+                    <ul>
+                        <li><strong>Admin:</strong> admin / admin123</li>
+                        <li><strong>Servicio:</strong> servicio / servicio123</li>
+                        <li><strong>Técnico:</strong> tecnico / tecnico123</li>
+                    </ul>
+                </div>
+
+                <div id="loginError" class="alert alert-danger" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página Principal / Dashboard -->
+    <div id="mainPage" class="page-container" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>TallerApp</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" data-page="dashboard" class="nav-link active">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a></li>
+                </ul>
+
+                <div class="nav-section-title">OPERACIONES</div>
+                <ul>
+                    <li><a href="#" data-page="ordenes" class="nav-link">
+                        <i class="fas fa-clipboard-list"></i> Órdenes
+                    </a></li>
+                    <li><a href="#" data-page="nueva-orden" class="nav-link">
+                        <i class="fas fa-plus-circle"></i> Nueva Orden
+                    </a></li>
+                    <li><a href="#" data-page="diagnosticos" class="nav-link">
+                        <i class="fas fa-microscope"></i> Diagnósticos
+                    </a></li>
+                </ul>
+
+                <div class="nav-section-title">GESTIÓN</div>
+                <ul>
+                    <li><a href="#" data-page="clientes" class="nav-link">
+                        <i class="fas fa-users"></i> Clientes
+                    </a></li>
+                    <li><a href="#" data-page="repuestos" class="nav-link">
+                        <i class="fas fa-tools"></i> Inventario
+                    </a></li>
+                </ul>
+
+                <div class="nav-section-title">FINANZAS</div>
+                <ul>
+                    <li><a href="#" data-page="cobros" class="nav-link">
+                        <i class="fas fa-credit-card"></i> Cobros
+                    </a></li>
+                    <li><a href="#" data-page="compra" class="nav-link">
+                        <i class="fas fa-shopping-cart"></i> Compras
+                    </a></li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <p id="usuarioNombre">Usuarios</p>
+                        <p id="usuarioRol">Rol</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn btn-sm btn-danger">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button id="toggleSidebar" class="btn-toggle-sidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" id="globalSearch" placeholder="Buscar órdenes, clientes...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Dashboard -->
+                <section id="dashboardContent" class="page-section active">
+                    <div class="dashboard-header">
+                        <h3>Panel de Control</h3>
+                        <p>Bienvenido al sistema de gestión de órdenes de reparación</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card stat-primary">
+                            <div class="stat-icon">
+                                <i class="fas fa-list"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Total Órdenes</p>
+                                <p class="stat-value" id="totalOrdenes">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-warning">
+                            <div class="stat-icon">
+                                <i class="fas fa-hourglass-start"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Registradas</p>
+                                <p class="stat-value" id="ordenesRegistradas">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-info">
+                            <div class="stat-icon">
+                                <i class="fas fa-microscope"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Diagnosticadas</p>
+                                <p class="stat-value" id="ordenesDiagnosticadas">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-working">
+                            <div class="stat-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">En Reparación</p>
+                                <p class="stat-value" id="ordenesEnReparacion">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-success">
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Entregadas</p>
+                                <p class="stat-value" id="ordenesEntregadas">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-secondary">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <p class="stat-label">Total Clientes</p>
+                                <p class="stat-value" id="totalClientes">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="mostrarPagina('nueva-orden')">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Nueva Orden</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="mostrarPagina('ventas')">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Registrar Venta</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="mostrarPagina('cobros')">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Registrar Cobro</span>
+                        </button>
+                        <button class="quick-action-btn" onclick="mostrarPagina('clientes')">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Nuevo Cliente</span>
+                        </button>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h4><i class="fas fa-history"></i> Órdenes Recientes</h4>
+                            <div id="recentOrdenes" class="ordenes-list">
+                                <p class="text-muted">Cargando...</p>
+                            </div>
+                            <a href="#" data-page="ordenes" class="btn btn-primary btn-sm" style="margin-top: 15px;">
+                                <i class="fas fa-arrow-right"></i> Ver todas
+                            </a>
+                        </div>
+
+                        <div class="dashboard-card">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Repuestos Bajo Stock</h4>
+                            <div id="lowStockRepuestos" class="repuestos-list">
+                                <p class="text-muted">Cargando...</p>
+                            </div>
+                            <a href="#" data-page="repuestos" class="btn btn-primary btn-sm" style="margin-top: 15px;">
+                                <i class="fas fa-arrow-right"></i> Ir a Inventario
+                            </a>
+                        </div>
+
+
+
+                        <div class="dashboard-card">
+                            <h4><i class="fas fa-money-check"></i> Cobros Pendientes</h4>
+                            <div id="pendingCobros" class="cobros-list">
+                                <p class="text-muted">Cargando...</p>
+                            </div>
+                            <a href="#" data-page="cobros" class="btn btn-primary btn-sm" style="margin-top: 15px;">
+                                <i class="fas fa-arrow-right"></i> Cobrar ahora
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Órdenes -->
+                <section id="ordenesContent" class="page-section">
+                    <div class="section-header">
+                        <h3>Órdenes de Reparación</h3>
+                        <div class="filters">
+                            <select id="filtroEstado" class="form-control">
+                                <option value="">Todos los estados</option>
+                                <option value="Registrada">Registrada</option>
+                                <option value="Diagnosticada">Diagnosticada</option>
+                                <option value="Aprobada">Aprobada</option>
+                                <option value="En reparación">En reparación</option>
+                                <option value="Lista para entrega">Lista para entrega</option>
+                                <option value="Entregada">Entregada</option>
+                                <option value="Cerrada">Cerrada</option>
+                            </select>
+                            <div class="date-range-filter">
+                                <label for="filtroFechaInicio">Desde:</label>
+                                <input type="date" id="filtroFechaInicio" class="form-control">
+                                <label for="filtroFechaFin">Hasta:</label>
+                                <input type="date" id="filtroFechaFin" class="form-control">
+                                <button id="btnLimpiarFechas" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-times"></i> Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="ordenesTable" class="table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Cliente</th>
+                                    <th>Equipo</th>
+                                    <th>Falla</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordenesTableBody">
+                                <tr><td colspan="7" class="text-center">Cargando órdenes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Nueva Orden -->
+                <section id="nuevaOrdenContent" class="page-section">
+                    <div class="section-header">
+                        <h3>Registrar Nueva Orden</h3>
+                    </div>
+
+                    <div class="form-container">
+                        <form id="nuevaOrdenForm" class="form-grid">
+                            <div class="form-group">
+                                <label for="cliente">Cliente*</label>
+                                <select id="cliente" name="id_cliente" required>
+                                    <option value="">Seleccione un cliente</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input type="tel" id="telefono" disabled placeholder="Se carga automáticamente">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nuevoCliente">¿Nuevo Cliente?</label>
+                                <input type="text" id="nuevoCliente" placeholder="Nombre del nuevo cliente">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="nuevoTelefono">Teléfono del Cliente</label>
+                                <input type="tel" id="nuevoTelefono" placeholder="Teléfono">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="equipo">Equipo*</label>
+                                <select id="equipo" name="id_equipo" required>
+                                    <option value="">Seleccione un equipo</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="falla">Falla Reportada*</label>
+                                <textarea id="falla" name="falla_reportada" required placeholder="Describa la falla del equipo"></textarea>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Crear Orden
+                                </button>
+                                <button type="reset" class="btn btn-secondary">
+                                    <i class="fas fa-redo"></i> Limpiar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Clientes -->
+                <section id="clientesContent" class="page-section">
+                    <div class="section-header">
+                        <h3>Gestión de Clientes</h3>
+                        <button id="btnNuevoCliente" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nuevo Cliente
+                        </button>
+                    </div>
+
+                    <div id="formularioNuevoCliente" class="form-container" style="display: none; margin-bottom: 30px;">
+                        <div class="section-header">
+                            <h4>Nuevo Cliente</h4>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="cerrarFormularioCliente()">
+                                <i class="fas fa-times"></i> Cerrar
+                            </button>
+                        </div>
+                        <form id="nuevoClienteForm" class="form-grid">
+                            <div class="form-group">
+                                <label for="clienteNombre">Nombre*</label>
+                                <input type="text" id="clienteNombre" name="nombre" required placeholder="Nombre completo del cliente">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="clienteTelefono">Teléfono*</label>
+                                <input type="tel" id="clienteTelefono" name="telefono" required placeholder="Número telefónico">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="clienteEmail">Email</label>
+                                <input type="email" id="clienteEmail" name="email" placeholder="Correo electrónico">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Crear Cliente
+                                </button>
+                                <button type="reset" class="btn btn-secondary">
+                                    <i class="fas fa-redo"></i> Limpiar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="clientesTable" class="table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Teléfono</th>
+                                    <th>Email</th>
+                                    <th>Órdenes</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientesTableBody">
+                                <tr><td colspan="5" class="text-center">Cargando clientes...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Repuestos -->
+                <section id="repuestosContent" class="page-section">
+                    <div class="section-header">
+                        <h3>Inventario de Repuestos</h3>
+                    </div>
+
+                    <div class="repuestos-grid">
+                        <div id="repuestosGrid" class="grid">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Diagnósticos -->
+                <section id="diagnosticosContent" class="page-section">
+                    <div class="section-header">
+                        <h3>Panel de Diagnósticos</h3>
+                    </div>
+
+                    <div id="diagnosticosContainer">
+                        <p class="text-muted">Cargando diagnósticos...</p>
+                    </div>
+                </section>
+
+                <!-- Departamento de Compra -->
+                <section id="compraContent" class="page-section">
+                    <div class="section-header">
+                        <h3>Departamento de Compra</h3>
+                        <button id="btnNuevaCompra" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Nueva Orden de Compra
+                        </button>
+                    </div>
+
+                    <div class="filters" style="margin-bottom: 20px;">
+                        <select id="filtroCompraEstado" class="form-control">
+                            <option value="">Todos los estados</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Aprobada">Aprobada</option>
+                            <option value="Recibida">Recibida</option>
+                            <option value="Cancelada">Cancelada</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioNuevaCompra" class="form-container" style="display: none; margin-bottom: 30px;">
+                        <div class="section-header">
+                            <h4>Nueva Orden de Compra</h4>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="cerrarFormularioCompra()">
+                                <i class="fas fa-times"></i> Cerrar
+                            </button>
+                        </div>
+                        <form id="nuevaCompraForm" class="form-grid">
+                            <div class="form-group">
+                                <label for="compraProveedor">Proveedor*</label>
+                                <input type="text" id="compraProveedor" name="proveedor" required placeholder="Nombre del proveedor">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="compraRepuesto">Repuesto*</label>
+                                <input type="text" id="compraRepuesto" name="repuesto" required placeholder="Nombre del repuesto">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="compraCantidad">Cantidad*</label>
+                                <input type="number" id="compraCantidad" name="cantidad" required min="1" placeholder="Cantidad">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="compraValorUnitario">Valor Unitario*</label>
+                                <input type="number" id="compraValorUnitario" name="valor_unitario" required min="1" placeholder="Valor unitario">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="compraCostoTotal">Costo Total</label>
+                                <input type="number" id="compraCostoTotal" name="costo_total" disabled placeholder="Se calcula automáticamente">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Crear Compra
+                                </button>
+                                <button type="reset" class="btn btn-secondary">
+                                    <i class="fas fa-redo"></i> Limpiar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="compraTable" class="table">
+                            <thead>
+                                <tr>
+                                    <th>Código Compra</th>
+                                    <th>Proveedor</th>
+                                    <th>Repuesto</th>
+                                    <th>Cantidad</th>
+                                    <th>Costo Total</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="compraTableBody">
+                                <tr><td colspan="8" class="text-center">Cargando órdenes de compra...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Departamento de Ventas -->
+                <!-- Sistema de Cobros -->
+                <section id="cobrosContent" class="page-section">
+                    <div class="section-header">
+                        <h3>Sistema de Cobros</h3>
+                        <button id="btnNuevoCobro" class="btn btn-primary">
+                            <i class="fas fa-credit-card"></i> Registrar Cobro
+                        </button>
+                    </div>
+
+                    <div class="filters" style="margin-bottom: 20px;">
+                        <select id="filtroCobrosEstado" class="form-control">
+                            <option value="">Todos los estados</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="Pagado">Pagado</option>
+                            <option value="Parcial">Parcial</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+
+                    <div id="formularioNuevoCobro" class="form-container" style="display: none; margin-bottom: 30px;">
+                        <div class="section-header">
+                            <h4>Nuevo Cobro</h4>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="cerrarFormularioCobro()">
+                                <i class="fas fa-times"></i> Cerrar
+                            </button>
+                        </div>
+                        <form id="nuevoCobroForm" class="form-grid">
+                            <div class="form-group">
+                                <label for="cobroCliente">Cliente*</label>
+                                <input type="text" id="cobroCliente" name="cliente" required placeholder="Nombre del cliente">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cobroVenta">Venta Relacionada (Opcional)</label>
+                                <select id="cobroVenta" name="id_venta">
+                                    <option value="">Sin venta asociada</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cobroMontoTotal">Monto Total del Cobro*</label>
+                                <input type="number" id="cobroMontoTotal" name="monto_total" required min="0.01" placeholder="Monto total a cobrar">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cobroMontoCobrado">Monto Cobrado*</label>
+                                <input type="number" id="cobroMontoCobrado" name="monto_cobrado" required min="0.01" placeholder="Monto recibido">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cobroMetodoPago">Método de Pago*</label>
+                                <select id="cobroMetodoPago" name="metodo_pago" required>
+                                    <option value="">Seleccione un método</option>
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Tarjeta Crédito">Tarjeta Crédito</option>
+                                    <option value="Tarjeta Débito">Tarjeta Débito</option>
+                                    <option value="Transferencia">Transferencia Bancaria</option>
+                                    <option value="Cheque">Cheque</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cobroNumeracion">Numeración (Ref. de Pago)</label>
+                                <input type="text" id="cobroNumeracion" name="numeracion" placeholder="Número de referencia o comprobante">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-check-circle"></i> Registrar Cobro
+                                </button>
+                                <button type="reset" class="btn btn-secondary">
+                                    <i class="fas fa-redo"></i> Limpiar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="cobrosTable" class="table">
+                            <thead>
+                                <tr>
+                                    <th>Código Venta</th>
+                                    <th>Cliente</th>
+                                    <th>Monto Venta</th>
+                                    <th>Monto Cobrado</th>
+                                    <th>Saldo</th>
+                                    <th>Método Pago</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cobrosTableBody">
+                                <tr><td colspan="9" class="text-center">Cargando cobros...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="detalleOrdenContent" class="page-section">
+                    <div class="section-header">
+                        <button class="btn btn-secondary" onclick="volverAOrdenes()">
+                            <i class="fas fa-arrow-left"></i> Volver
+                        </button>
+                        <h3 id="detalleOrdenTitulo">Detalle de Orden</h3>
+                    </div>
+
+                    <div class="detalle-orden-container">
+                        <div class="orden-info-card">
+                            <h4>Información General</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>Código Orden:</label>
+                                    <p id="detalleCodigoOrden">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Estado:</label>
+                                    <p id="detalleEstado">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Fecha Ingreso:</label>
+                                    <p id="detalleFechaIngreso">-</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="orden-info-card">
+                            <h4>Información del Cliente</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>Nombre:</label>
+                                    <p id="detalleClienteNombre">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Teléfono:</label>
+                                    <p id="detalleClienteTelefono">-</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="orden-info-card">
+                            <h4>Información del Equipo</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>Marca:</label>
+                                    <p id="detalleEquipoMarca">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Modelo:</label>
+                                    <p id="detalleEquipoModelo">-</p>
+                                </div>
+                                <div class="info-item" style="grid-column: 1 / -1;">
+                                    <label>Falla Reportada:</label>
+                                    <p id="detalleFallaReportada">-</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="detalleDiagnosticoCard" class="orden-info-card" style="display: none;">
+                            <h4>Diagnóstico</h4>
+                            <div class="info-grid">
+                                <div class="info-item" style="grid-column: 1 / -1;">
+                                    <label>Falla Real:</label>
+                                    <p id="detalleFallaReal">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Costo:</label>
+                                    <p id="detalleCosto">-</p>
+                                </div>
+                                <div class="info-item">
+                                    <label>Tiempo Estimado:</label>
+                                    <p id="detalleTiempoEstimado">-</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="orden-info-card">
+                            <h4>Acciones</h4>
+                            <div class="form-group">
+                                <label for="nuevoEstado">Actualizar Estado:</label>
+                                <select id="nuevoEstado" class="form-control">
+                                    <option value="">Seleccione nuevo estado</option>
+                                    <option value="Registrada">Registrada</option>
+                                    <option value="Diagnosticada">Diagnosticada</option>
+                                    <option value="Aprobada">Aprobada</option>
+                                    <option value="En reparación">En reparación</option>
+                                    <option value="Lista para entrega">Lista para entrega</option>
+                                    <option value="Entregada">Entregada</option>
+                                    <option value="Cerrada">Cerrada</option>
+                                </select>
+                            </div>
+                            <button id="btnActualizarEstado" class="btn btn-primary">
+                                <i class="fas fa-refresh"></i> Actualizar Estado
+                            </button>
+                        </div>
+
+                        <div class="orden-info-card">
+                            <h4>Historial de Cambios</h4>
+                            <div id="detalleHistorial" class="historial-list">
+                                <p class="text-muted">Sin historial</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
